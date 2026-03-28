@@ -1,0 +1,86 @@
+:root {
+  --bg-dark: #060b19;
+  --bg-card: rgba(10, 22, 45, 0.7);
+  --accent-cyan: #00f2ff;
+  --accent-blue: #0072ff;
+  --text-primary: #e0f2ff;
+  --text-secondary: #8da4be;
+  --border-glass: rgba(0, 242, 255, 0.2);
+  --glow-cyan: 0 0 15px rgba(0, 242, 255, 0.4);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-dark);
+  color: var(--text-primary);
+  font-family: 'Inter', 'Outfit', sans-serif;
+  overflow: hidden; /* Typical for big screen dashboards */
+}
+
+.glass-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-glass);
+  border-radius: 8px;
+  box-shadow: var(--glow-cyan);
+}
+
+.dashboard-container {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: 60px 1fr 1fr;
+  height: 100vh;
+  gap: 15px;
+  padding: 15px;
+}
+
+.header {
+  grid-column: span 12;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  background: linear-gradient(90deg, transparent, rgba(0, 114, 255, 0.3), transparent);
+  border-bottom: 2px solid var(--accent-cyan);
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  background: linear-gradient(180deg, #fff, var(--accent-cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.timestamp {
+  font-family: 'Courier New', Courier, monospace;
+  color: var(--accent-cyan);
+}
+
+/* Grid Sections */
+.section-left-top { grid-column: span 4; grid-row: span 1; }
+.section-left-bottom { grid-column: span 4; grid-row: span 1; }
+.section-center { grid-column: span 4; grid-row: 2 / 4; }
+.section-right-top { grid-column: span 4; grid-row: span 1; }
+.section-right-bottom { grid-column: span 4; grid-row: span 1; }
+
+.chart-container {
+  width: 100%;
+  height: calc(100% - 40px);
+}
+
+.section-label {
+  font-size: 14px;
+  color: var(--accent-cyan);
+  padding: 10px;
+  border-left: 4px solid var(--accent-cyan);
+  background: rgba(0, 242, 255, 0.05);
+  margin-bottom: 10px;
+}
