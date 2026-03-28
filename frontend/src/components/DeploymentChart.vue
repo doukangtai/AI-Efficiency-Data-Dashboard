@@ -1,6 +1,9 @@
 <template>
   <div class="deploy-section">
-    <div class="subtitle">AI 开发环境部署耗时 <span class="refresh-tag">最近24小时</span></div>
+    <div class="subtitle">
+      <span>AI 开发环境部署耗时</span>
+      <span class="refresh-tag">最近 24 小时</span>
+    </div>
     <div ref="chartRef" class="chart-container"></div>
   </div>
 </template>
@@ -24,48 +27,61 @@ const updateChart = () => {
   if (!chart || !props.data) return
 
   const sortedData = [...props.data].sort((a,b) => new Date(a.timestamp) - new Date(b.timestamp))
-  const times = sortedData.map(d => new Date(d.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
   const values = sortedData.map(d => d.duration_sec)
-  const users = sortedData.map(d => d.user)
+  const users = sortedData.map(d => d.user_name || d.user)
 
   const option = {
     backgroundColor: 'transparent',
-    tooltip: { trigger: 'axis', formatter: (params) => {
-      const idx = params[0].dataIndex
-      return `${users[idx]} (${sortedData[idx].env_name}): ${params[0].value}s`
-    }},
-    grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+    tooltip: { 
+      trigger: 'axis',
+      backgroundColor: 'rgba(13, 22, 45, 0.9)',
+      borderColor: 'rgba(0, 242, 255, 0.3)',
+      textStyle: { color: '#fff', fontSize: 14 },
+      axisPointer: { lineStyle: { color: 'rgba(0, 242, 255, 0.3)' } }
+    },
+    grid: { left: '3%', right: '4%', bottom: '15%', top: '15%', containLabel: true },
     xAxis: {
       type: 'category',
-      data: times,
-      axisLine: { lineStyle: { color: '#444' } },
-      axisLabel: { color: '#ccc' }
+      data: users,
+      axisLine: { lineStyle: { color: 'rgba(255, 255, 255, 0.1)' } },
+      axisLabel: { color: '#94a3b8', rotate: 30, fontSize: 14, fontFamily: 'var(--font-main)' },
+      axisTick: { show: false }
     },
     yAxis: {
       type: 'value',
+      name: '时间 (秒)',
+      nameTextStyle: { color: '#94a3b8', fontSize: 13, align: 'right', padding: [0, -10, 0, 0] },
       axisLine: { show: false },
-      splitLine: { lineStyle: { color: '#222', type: 'dashed' } },
-      axisLabel: { color: '#ccc' }
+      splitLine: { lineStyle: { color: 'rgba(255, 255, 255, 0.05)', type: 'dashed' } },
+      axisLabel: { color: '#94a3b8', fontSize: 13 }
     },
     series: [
       {
-        name: '部署分秒',
+        name: 'Deployment',
         type: 'line',
         data: values,
         smooth: true,
+        showSymbol: false,
         symbolSize: 8,
-        itemStyle: { color: '#ffb700' },
-        lineStyle: { width: 3, color: '#ffb700' },
+        itemStyle: { color: '#00f2ff' },
+        lineStyle: { 
+          width: 3, 
+          color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+            { offset: 0, color: '#0072ff' },
+            { offset: 1, color: '#00f2ff' }
+          ]),
+          shadowBlur: 10,
+          shadowColor: 'rgba(0, 242, 255, 0.5)'
+        },
         areaStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(255, 183, 0, 0.4)' },
+            { offset: 0, color: 'rgba(0, 242, 255, 0.2)' },
             { offset: 1, color: 'transparent' }
           ])
         },
-        markPoint: {
-          data: [
-            { type: 'max', name: '阈值报警', label: { show: true, formatter: '报警' }, itemStyle: { color: '#ff4d4f' } }
-          ]
+        emphasis: {
+          scale: true,
+          itemStyle: { borderWidth: 2, borderColor: '#fff' }
         }
       }
     ]
@@ -74,17 +90,39 @@ const updateChart = () => {
   chart.setOption(option)
 }
 
+let resizeHandler
+
 onMounted(() => {
   initChart()
-  window.addEventListener('resize', () => chart && chart.resize())
+  let resizeTimeout
+  resizeHandler = () => {
+    clearTimeout(resizeTimeout)
+    resizeTimeout = setTimeout(() => {
+      if (chart) chart.resize()
+    }, 200)
+  }
+  window.addEventListener('resize', resizeHandler)
 })
-onUnmounted(() => { if (chart) chart.dispose() })
+
+onUnmounted(() => {
+  window.removeEventListener('resize', resizeHandler)
+  if (chart) chart.dispose()
+})
 watch(() => props.data, updateChart, { deep: true })
 </script>
 
 <style scoped>
-.deploy-section { height: 100%; padding: 10px; }
-.subtitle { font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; }
-.refresh-tag { float: right; opacity: 0.6; font-size: 12px; }
-.chart-container { height: calc(100% - 40px); }
+.deploy-section { height: 100%; padding: 10px; display: flex; flex-direction: column; }
+.subtitle { 
+  font-family: var(--font-display);
+  font-size: 14px; 
+  color: var(--text-secondary); 
+  margin-bottom: 8px; 
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  display: flex;
+  justify-content: space-between;
+}
+.refresh-tag { color: var(--accent-cyan); font-weight: 600; opacity: 0.8; }
+.chart-container { flex: 1; min-height: 0; }
 </style>

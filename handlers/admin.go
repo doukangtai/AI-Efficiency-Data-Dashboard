@@ -17,6 +17,11 @@ type AdminHandler struct {
 
 // UploadEfficiency handles WeCom project efficiency data upload (CSV)
 func (h *AdminHandler) UploadEfficiency(c *gin.Context) {
+	if h.DB == nil {
+		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Database not connected"})
+		return
+	}
+
 	file, _, err := c.Request.FormFile("file")
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "No file uploaded"})
@@ -68,6 +73,11 @@ func (h *AdminHandler) CalibrateMetric(c *gin.Context) {
 
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid input"})
+		return
+	}
+
+	if h.DB == nil {
+		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Database not connected"})
 		return
 	}
 

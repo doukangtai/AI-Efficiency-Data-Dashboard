@@ -1,8 +1,10 @@
 <template>
   <div class="efficiency-section">
     <div class="subtitle">
-      项目提效估算: <span class="project-name">{{ currentProjectName }}</span>
-      <span class="refresh-tag">10s 轮动</span>
+      <div class="title-group">
+        项目提效估算: <span class="project-name">{{ currentProjectName }}</span>
+      </div>
+      <span class="refresh-tag">10s 循环轮播</span>
     </div>
     <div ref="chartRef" class="chart-container"></div>
   </div>
@@ -53,28 +55,39 @@ const updateChart = () => {
 
   const option = {
     backgroundColor: 'transparent',
-    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-    legend: { textStyle: { color: '#ccc' }, top: 0 },
-    grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+    tooltip: { 
+      trigger: 'axis', 
+      axisPointer: { type: 'shadow' },
+      backgroundColor: 'rgba(13, 22, 45, 0.9)',
+      borderColor: 'rgba(0, 242, 255, 0.3)',
+      textStyle: { color: '#fff', fontSize: 14 }
+    },
+    legend: { 
+      textStyle: { color: '#94a3b8', fontSize: 14 }, 
+      top: 0,
+      icon: 'roundRect'
+    },
+    grid: { left: '3%', right: '4%', bottom: '10%', top: '20%', containLabel: true },
     xAxis: {
       type: 'category',
       data: phases,
-      axisLine: { lineStyle: { color: '#444' } },
-      axisLabel: { color: '#ccc' }
+      axisLine: { lineStyle: { color: 'rgba(255, 255, 255, 0.1)' } },
+      axisLabel: { color: '#94a3b8', fontSize: 14 },
+      axisTick: { show: false }
     },
     yAxis: {
       type: 'value',
-      name: '(工作量/人天)',
-      nameTextStyle: { color: '#888' },
+      name: '工作量 (人天)',
+      nameTextStyle: { color: '#94a3b8', fontSize: 13, align: 'right', padding: [0, -25, 0, 0] },
       axisLine: { show: false },
-      splitLine: { lineStyle: { color: '#222', type: 'dashed' } },
-      axisLabel: { color: '#ccc' }
+      splitLine: { lineStyle: { color: 'rgba(255, 255, 255, 0.05)', type: 'dashed' } },
+      axisLabel: { color: '#94a3b8', fontSize: 13 }
     },
     series: [
       {
-        name: 'AI 协助',
+        name: 'AI 辅助',
         type: 'bar',
-        barWidth: '20%',
+        barWidth: '25%',
         data: aiData,
         itemStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
@@ -82,15 +95,21 @@ const updateChart = () => {
             { offset: 1, color: '#0072ff' }
           ]),
           borderRadius: [4, 4, 0, 0]
+        },
+        emphasis: {
+          itemStyle: {
+            shadowBlur: 15,
+            shadowColor: 'rgba(0, 242, 255, 0.5)'
+          }
         }
       },
       {
         name: '传统方式',
         type: 'bar',
-        barWidth: '20%',
+        barWidth: '25%',
         data: tradData,
         itemStyle: {
-          color: '#334455',
+          color: 'rgba(255, 255, 255, 0.08)',
           borderRadius: [4, 4, 0, 0]
         }
       }
@@ -101,17 +120,28 @@ const updateChart = () => {
 }
 
 let rotationInterval
+let resizeHandler
+
 onMounted(() => {
   initChart()
   rotationInterval = setInterval(() => {
     currentIndex.value++
     updateChart()
   }, 10000)
-  window.addEventListener('resize', () => chart && chart.resize())
+  
+  let resizeTimeout
+  resizeHandler = () => {
+    clearTimeout(resizeTimeout)
+    resizeTimeout = setTimeout(() => {
+      if (chart) chart.resize()
+    }, 200)
+  }
+  window.addEventListener('resize', resizeHandler)
 })
 
 onUnmounted(() => {
   clearInterval(rotationInterval)
+  window.removeEventListener('resize', resizeHandler)
   if (chart) chart.dispose()
 })
 
@@ -119,9 +149,19 @@ watch(() => props.projects, updateChart, { deep: true })
 </script>
 
 <style scoped>
-.efficiency-section { height: 100%; padding: 10px; }
-.subtitle { font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; }
-.project-name { color: var(--accent-cyan); font-weight: bold; margin-left: 10px; }
-.refresh-tag { float: right; opacity: 0.6; font-size: 12px; }
-.chart-container { height: calc(100% - 40px); }
+.efficiency-section { height: 100%; padding: 10px; display: flex; flex-direction: column; }
+.subtitle { 
+  font-family: var(--font-display);
+  font-size: 14px; 
+  color: var(--text-secondary); 
+  margin-bottom: 8px; 
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.project-name { color: var(--accent-cyan); font-weight: 700; margin-left: 8px; text-shadow: 0 0 8px rgba(0, 242, 255, 0.4); }
+.refresh-tag { color: var(--accent-purple); font-weight: 600; opacity: 0.8; }
+.chart-container { flex: 1; min-height: 0; }
 </style>

@@ -2,17 +2,20 @@ package main
 
 import (
 	"log"
-	"net/http"
 
 	"AI-Efficiency-Data-Dashboard/db"
 	"AI-Efficiency-Data-Dashboard/handlers"
 	"AI-Efficiency-Data-Dashboard/middleware"
+
 	"github.com/gin-gonic/gin"
 )
 
 func main() {
 	// Initialize database
 	database := db.InitDB()
+	if database == nil {
+		log.Fatal("Could not connect to PostgreSQL. Please ensure the database 'ai_dashboard' exists and the credentials are correct.")
+	}
 
 	// Initialize handlers
 	authHandler := &handlers.AuthHandler{DB: database}

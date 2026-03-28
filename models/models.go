@@ -2,7 +2,6 @@ package models
 
 import (
 	"time"
-	"gorm.io/gorm"
 )
 
 // Admin user for the management system
@@ -21,6 +20,7 @@ type TokenUsage struct {
 	TeamName     string    `json:"team_name"`
 	DailyUsage   int64     `json:"daily_usage"` // Reset at 0:00
 	TotalUsage   int64     `json:"total_usage"`
+	AvatarUrl    string    `json:"avatar_url"`
 	LastUpdated  time.Time `json:"last_updated"`
 }
 

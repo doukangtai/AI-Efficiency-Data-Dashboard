@@ -20,7 +20,10 @@ func InitDB() *gorm.DB {
 
 	database, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
 	if err != nil {
-		log.Fatalf("Failed to connect to database: %v", err)
+		log.Printf("Warning: Failed to connect to PostgreSQL: %v. Dashboard will use mock data.", err)
+		// Return an empty DB object or handle nil in handlers
+		// For now, let's allow it to be nil and handle it in main.go
+		return nil
 	}
 
 	// Auto-migrate models

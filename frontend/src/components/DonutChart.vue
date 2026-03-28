@@ -1,6 +1,6 @@
 <template>
   <div class="donut-section">
-    <div class="subtitle">30天 PR 硅含量占比</div>
+    <div class="subtitle">PR 硅含量占比 (AI vs 人类)</div>
     <div ref="chartRef" class="chart-container"></div>
   </div>
 </template>
@@ -30,34 +30,61 @@ const updateChart = () => {
 
   const option = {
     backgroundColor: 'transparent',
-    tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
-    legend: { textStyle: { color: '#ccc' }, bottom: 0, icon: 'circle' },
+    tooltip: { 
+      trigger: 'item', 
+      backgroundColor: 'rgba(13, 22, 45, 0.9)',
+      borderColor: 'rgba(0, 242, 255, 0.3)',
+      textStyle: { color: '#fff', fontSize: 14 },
+      formatter: '{b}: {c} lines ({d}%)' 
+    },
+    legend: { 
+      textStyle: { color: '#94a3b8', fontSize: 13 }, 
+      bottom: '12%', 
+      icon: 'circle' 
+    },
     series: [
       {
         name: 'PR 硅含量',
         type: 'pie',
         radius: ['55%', '75%'],
+        center: ['50%', '38%'],
         avoidLabelOverlap: false,
-        itemStyle: { borderRadius: 10, borderColor: '#060b19', borderWidth: 2 },
+        itemStyle: { 
+          borderRadius: 10, 
+          borderColor: 'transparent', 
+          borderWidth: 2 
+        },
         label: {
           show: true,
           position: 'center',
-          formatter: () => `{val|${ratio}%}\n{lbl|AI 生产代\n码行数}`,
+          formatter: '{l|' + ratio + '%}\n{l|AI 贡献度}',
           rich: {
-            val: { fontSize: 24, fontWeight: 'bold', color: '#fff' },
-            lbl: { fontSize: 12, color: '#888', lineHeight: 18 }
+            l: { 
+              fontSize: 18, 
+              fontWeight: '700',
+              color: '#fff', 
+              lineHeight: 30,
+              letterSpacing: 1
+            }
           }
         },
         data: [
           { 
             value: aiVal, 
-            name: 'AI 协助代码', 
-            itemStyle: { color: new echarts.graphic.LinearGradient(0,0,0,1, [{offset:0, color: '#a033ff'}, {offset:1, color: '#6d28d9'}]) }
+            name: 'AI 生成代码', 
+            itemStyle: { 
+              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: '#00f2ff' },
+                { offset: 1, color: '#0072ff' }
+              ]),
+              shadowBlur: 20,
+              shadowColor: 'rgba(0, 242, 255, 0.3)'
+            }
           },
           { 
             value: humanVal, 
-            name: '人类手写代码', 
-            itemStyle: { color: '#334455' }
+            name: '人工编写代码', 
+            itemStyle: { color: 'rgba(255, 255, 255, 0.08)' }
           }
         ]
       }
@@ -67,16 +94,36 @@ const updateChart = () => {
   chart.setOption(option)
 }
 
+let resizeHandler
+
 onMounted(() => {
   initChart()
-  window.addEventListener('resize', () => chart && chart.resize())
+  let resizeTimeout
+  resizeHandler = () => {
+    clearTimeout(resizeTimeout)
+    resizeTimeout = setTimeout(() => {
+      if (chart) chart.resize()
+    }, 200)
+  }
+  window.addEventListener('resize', resizeHandler)
 })
-onUnmounted(() => { if (chart) chart.dispose() })
+
+onUnmounted(() => {
+  window.removeEventListener('resize', resizeHandler)
+  if (chart) chart.dispose()
+})
 watch(() => props.data, updateChart, { deep: true })
 </script>
 
 <style scoped>
-.donut-section { height: 100%; padding: 10px; }
-.subtitle { font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; }
-.chart-container { height: calc(100% - 40px); }
+.donut-section { height: 100%; padding: 10px; display: flex; flex-direction: column; }
+.subtitle { 
+  font-family: var(--font-display);
+  font-size: 14px; 
+  color: var(--text-secondary); 
+  margin-bottom: 8px; 
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+.chart-container { flex: 1; min-height: 0; }
 </style>

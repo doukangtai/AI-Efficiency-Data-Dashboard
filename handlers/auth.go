@@ -32,6 +32,11 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		return
 	}
 
+	if h.DB == nil {
+		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Database not connected"})
+		return
+	}
+
 	var admin models.AdminUser
 	if err := h.DB.Where("username = ?", input.Username).First(&admin).Error; err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid credentials"})
