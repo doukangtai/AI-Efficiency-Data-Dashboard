@@ -1,20 +1,25 @@
 <template>
   <div class="leaderboard">
     <div class="subtitle">
-      <span class="icon">🏆</span> 全员 Token 使用排行 
-      <span class="refresh-tag">10s 自动刷新</span>
+      <div class="title-main">
+        <span class="icon">🏆</span> 全员 Token 使用排行
+      </div>
+      <span class="refresh-tag">REALTIME SYNC</span>
     </div>
+    
     <div class="user-list">
-      <div v-for="(user, index) in data" :key="user.id" class="user-row" :class="'rank-' + (index + 1)">
+      <div v-for="(user, index) in data" :key="user.id" class="user-row" :style="{ '--delay': index * 0.1 + 's' }">
+        <div class="scanline"></div>
+        
         <div class="rank-container">
           <div class="rank-hex" :class="{ 'top-three': index < 3 }">
-            <span class="rank-num">{{ index + 1 }}</span>
+            {{ index + 1 }}
           </div>
         </div>
         
         <div class="avatar-container">
-          <img :src="user.avatar_url || defaultAvatar" class="avatar-img" alt="avatar" />
-          <div v-if="index < 3" class="crown"></div>
+          <img :src="user.avatar_url || defaultAvatar" class="avatar-img" />
+          <div v-if="index < 3" class="glow-ring" :class="'rank-' + (index + 1)"></div>
         </div>
 
         <div class="user-info">
@@ -22,13 +27,10 @@
             <span class="name">{{ user.user_name }}</span>
             <span class="usage">{{ formatUsage(user.daily_usage) }}</span>
           </div>
-          <div class="progress-container">
-            <div class="progress-bar">
-              <div class="progress-fill" :style="{ width: getWidth(user.daily_usage) }">
-                <div class="glow"></div>
-              </div>
+          <div class="progress-outer">
+            <div class="progress-inner" :style="{ width: getWidth(user.daily_usage) }">
+              <div class="progress-glow"></div>
             </div>
-            <div class="percentage">{{ Math.round(user.daily_usage / maxUsage * 100) }}%</div>
           </div>
         </div>
       </div>
@@ -48,126 +50,159 @@ const formatUsage = (val) => {
 }
 
 const maxUsage = computed(() => Math.max(...props.data.map(u => u.daily_usage), 1))
-
-const getWidth = (val) => {
-  return (val / maxUsage.value * 100) + '%'
-}
+const getWidth = (val) => (val / maxUsage.value * 100) + '%'
 </script>
 
 <style scoped>
-.leaderboard { padding: 15px 20px; height: 100%; display: flex; flex-direction: column; }
+.leaderboard { 
+  padding: 20px; 
+  height: 100%; 
+  display: flex; 
+  flex-direction: column;
+}
 
 .subtitle { 
-  font-family: var(--font-display);
-  font-size: 15px; 
-  color: var(--text-secondary); 
-  margin-bottom: 24px; 
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-bottom: 20px;
 }
 
-.refresh-tag { 
-  background: rgba(0, 242, 255, 0.05);
-  padding: 2px 8px;
-  border-radius: 4px;
-  border: 1px solid rgba(0, 242, 255, 0.1);
-  font-size: 14px;
+.title-main {
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--accent-cyan);
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+
+.refresh-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--accent-purple);
+  border: 1px solid rgba(188, 78, 216, 0.3);
+  padding: 1px 6px;
+  border-radius: 2px;
 }
 
 .user-list { 
-  display: flex; 
-  flex-direction: column; 
-  gap: 14px; 
   flex: 1;
   overflow-y: auto;
-  padding-right: 5px;
-  padding-bottom: 50px; /* Ensure last item is fully visible */
+  padding-right: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-/* Custom Scrollbar */
 .user-list::-webkit-scrollbar { width: 4px; }
-.user-list::-webkit-scrollbar-track { background: transparent; }
-.user-list::-webkit-scrollbar-thumb { background: rgba(0, 242, 255, 0.2); border-radius: 10px; }
+.user-list::-webkit-scrollbar-thumb { background: var(--accent-cyan); border-radius: 2px; }
 
 .user-row { 
+  position: relative;
   display: flex; 
   align-items: center; 
-  gap: 16px; 
-  padding: 10px;
-  background: rgba(255, 255, 255, 0.02);
-  border-radius: 8px;
-  border: 1px solid transparent;
+  gap: 15px; 
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-left: 3px solid transparent;
   transition: all 0.3s ease;
+  animation: fadeIn 0.5s ease backwards;
+  animation-delay: var(--delay);
+  overflow: hidden;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
 .user-row:hover {
-  background: rgba(0, 242, 255, 0.05);
-  border-color: rgba(0, 242, 255, 0.1);
-  transform: translateX(5px);
+  background: rgba(0, 242, 255, 0.08);
+  border-color: rgba(0, 242, 255, 0.2);
+  border-left-color: var(--accent-cyan);
 }
 
-.rank-container { width: 32px; flex-shrink: 0; }
+.scanline {
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 100%;
+  background: linear-gradient(to bottom, transparent, rgba(0, 242, 255, 0.05), transparent);
+  transform: translateY(-100%);
+  animation: scan 4s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes scan {
+  0% { transform: translateY(-100%); }
+  50% { transform: translateY(100%); }
+  100% { transform: translateY(100%); }
+}
+
 .rank-hex {
   width: 28px;
   height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.05);
-  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+  background: rgba(255, 255, 255, 0.1);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
   font-weight: 800;
-  font-size: 15px;
   color: var(--text-secondary);
+  font-size: 14px;
 }
 
-.rank-1 .rank-hex { background: linear-gradient(135deg, #ffd700, #ff8c00); color: #000; box-shadow: 0 0 15px rgba(255, 215, 0, 0.4); }
-.rank-2 .rank-hex { background: linear-gradient(135deg, #e0e0e0, #9e9e9e); color: #000; }
-.rank-3 .rank-hex { background: linear-gradient(135deg, #cd7f32, #8b4513); color: #000; }
+.top-three { background: var(--accent-cyan); color: #000; }
 
-.avatar-container { position: relative; }
 .avatar-img { 
-  width: 40px; 
-  height: 40px; 
-  border-radius: 50%; 
-  border: 2px solid rgba(255, 255, 255, 0.1);
-  object-fit: cover;
-  transition: border-color 0.3s;
+  width: 44px; height: 44px; border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.rank-1 .avatar-img { border-color: #ffd700; }
-.rank-2 .avatar-img { border-color: #e0e0e0; }
-.rank-3 .avatar-img { border-color: #cd7f32; }
-
-.user-info { flex: 1; display: flex; flex-direction: column; gap: 6px; }
-.name-row { display: flex; justify-content: space-between; align-items: flex-end; }
-.name { font-weight: 700; font-size: 18px; color: var(--text-primary); }
-.usage { color: var(--accent-cyan); font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 600; }
-.usage small { font-size: 11px; opacity: 0.6; margin-left: 2px; }
-
-.progress-container { display: flex; align-items: center; gap: 10px; }
-.progress-bar { flex: 1; height: 4px; background: rgba(255, 255, 255, 0.05); border-radius: 2px; overflow: hidden; }
-.progress-fill { 
-  height: 100%; 
-  background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan)); 
-  border-radius: 2px; 
-  position: relative;
-  transition: width 1s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.progress-fill .glow {
+.glow-ring {
   position: absolute;
-  top: 0; right: 0; bottom: 0; left: 0;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-  animation: shimmer 2s infinite;
+  inset: -2px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  animation: ring-rotate 4s linear infinite;
 }
 
-@keyframes shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
+.rank-1 { border-color: var(--accent-gold); box-shadow: 0 0 10px var(--accent-gold); }
+.rank-2 { border-color: #e0e0e0; }
+.rank-3 { border-color: #cd7f32; }
+
+.user-info { flex: 1; min-width: 0; }
+.name-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; }
+.name { 
+  font-weight: 700; 
+  color: #fff; 
+  font-size: 15px; 
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-right: 8px;
+}
+.usage { 
+  color: var(--accent-cyan); 
+  font-family: 'JetBrains Mono', monospace; 
+  font-weight: bold; 
+  flex-shrink: 0;
+  font-size: 14px;
 }
 
-.percentage { font-size: 12px; font-weight: 600; color: var(--text-secondary); width: 30px; text-align: right; font-family: 'JetBrains Mono', monospace; }
+.progress-outer { position: relative; height: 6px; background: rgba(255, 255, 255, 0.05); border-radius: 3px; }
+.progress-inner { 
+  height: 100%; background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
+  border-radius: 3px;
+  position: relative;
+  transition: width 1s ease;
+}
+
+.progress-glow {
+  position: absolute;
+  top: 0; right: 0; bottom: 0; width: 10px;
+  background: #fff;
+  box-shadow: 0 0 10px 2px var(--accent-cyan);
+  opacity: 0.8;
+}
+
 </style>

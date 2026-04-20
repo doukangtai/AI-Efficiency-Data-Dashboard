@@ -1,15 +1,11 @@
 <template>
   <div class="team-usage-section">
-    <div class="subtitle">
-      <span>各团队 AI 使用比例</span>
-      <span class="refresh-tag">按团队统计</span>
-    </div>
     <div ref="chartRef" class="chart-container"></div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch } from 'vue'
+import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import * as echarts from 'echarts'
 
 const props = defineProps(['data'])
@@ -30,64 +26,64 @@ const updateChart = () => {
   const aiUsers = props.data.map(d => d.ai_user_count)
   const nonAiUsers = props.data.map(d => d.non_ai_user_count)
 
+  const isHighRes = window.innerWidth > 2500
+  const isUltraHighRes = window.innerWidth > 3700
+  const fontSize = isUltraHighRes ? 22 : (isHighRes ? 16 : 11)
+
   const option = {
     backgroundColor: 'transparent',
     tooltip: { 
       trigger: 'axis', 
       axisPointer: { type: 'shadow' },
-      backgroundColor: 'rgba(13, 22, 45, 0.9)',
-      borderColor: 'rgba(0, 242, 255, 0.3)',
-      textStyle: { color: '#fff', fontSize: 14 }
+      backgroundColor: 'rgba(8, 15, 33, 0.9)',
+      borderColor: 'var(--accent-purple)',
+      textStyle: { color: '#fff', fontSize: fontSize + 2 }
     },
     legend: { 
-      textStyle: { color: '#94a3b8', fontSize: 14 }, 
-      bottom: '12%', 
-      icon: 'circle' 
+      textStyle: { color: '#8b9eb0', fontSize: fontSize }, 
+      bottom: '0%', 
+      icon: 'rect' 
     },
-    grid: { left: '3%', right: '4%', bottom: '20%', top: '10%', containLabel: true },
+    grid: { left: '5%', right: '5%', bottom: '15%', top: '15%', containLabel: true },
     xAxis: {
       type: 'category',
       data: teamNames,
       axisLine: { lineStyle: { color: 'rgba(255, 255, 255, 0.1)' } },
-      axisLabel: { color: '#94a3b8', interval: 0, rotate: 25, fontSize: 14, fontFamily: 'var(--font-main)' },
+      axisLabel: { color: 'var(--text-secondary)', interval: 0, rotate: 25, fontSize: fontSize },
       axisTick: { show: false }
     },
     yAxis: {
       type: 'value',
-      name: '人数 (人)',
-      nameTextStyle: { color: '#94a3b8', fontSize: 13, align: 'right', padding: [0, -10, 0, 0] },
       axisLine: { show: false },
       splitLine: { lineStyle: { color: 'rgba(255, 255, 255, 0.05)', type: 'dashed' } },
-      axisLabel: { color: '#94a3b8', fontSize: 13 }
+      axisLabel: { color: 'var(--text-secondary)', fontSize: fontSize }
     },
     series: [
       {
-        name: 'AI 活跃用户',
+        name: 'AI ACTIVE',
         type: 'bar',
         stack: 'total',
-        barWidth: '35%',
+        barWidth: '40%',
         data: aiUsers,
-        label: { show: false },
         itemStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
             { offset: 0, color: '#00f2ff' },
-            { offset: 1, color: '#9d50bb' }
+            { offset: 1, color: '#0072ff' }
           ]),
-          borderRadius: [0, 0, 4, 4],
+          borderRadius: [0, 0, 2, 2],
           shadowBlur: 10,
-          shadowColor: 'rgba(0, 242, 255, 0.2)'
+          shadowColor: 'rgba(0, 242, 255, 0.3)'
         }
       },
       {
-        name: '未使用者',
+        name: 'OTHERS',
         type: 'bar',
         stack: 'total',
-        barWidth: '35%',
+        barWidth: '40%',
         data: nonAiUsers,
-        label: { show: false },
         itemStyle: {
-          color: 'rgba(255, 255, 255, 0.05)',
-          borderRadius: [4, 4, 0, 0]
+          color: 'rgba(255, 255, 255, 0.08)',
+          borderRadius: [2, 2, 0, 0]
         }
       }
     ]
@@ -98,37 +94,33 @@ const updateChart = () => {
 
 let resizeHandler
 
-onMounted(() => {
+let resizeObserver
+
+onMounted(async () => {
+  await nextTick()
   initChart()
-  let resizeTimeout
-  resizeHandler = () => {
-    clearTimeout(resizeTimeout)
-    resizeTimeout = setTimeout(() => {
+  
+  if (chartRef.value) {
+    resizeObserver = new ResizeObserver(() => {
       if (chart) chart.resize()
-    }, 200)
+    })
+    resizeObserver.observe(chartRef.value)
   }
-  window.addEventListener('resize', resizeHandler)
 })
 
 onUnmounted(() => {
-  window.removeEventListener('resize', resizeHandler)
+  if (resizeObserver) resizeObserver.disconnect()
   if (chart) chart.dispose()
 })
 watch(() => props.data, updateChart, { deep: true })
 </script>
 
 <style scoped>
-.team-usage-section { height: 100%; padding: 10px; display: flex; flex-direction: column; }
-.subtitle { 
-  font-family: var(--font-display);
-  font-size: 14px; 
-  color: var(--text-secondary); 
-  margin-bottom: 8px; 
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  display: flex;
-  justify-content: space-between;
+.team-usage-section { 
+  height: 100%; 
+  padding: 10px; 
+  display: flex; 
+  flex-direction: column; 
 }
-.refresh-tag { color: var(--accent-cyan); font-weight: 600; opacity: 0.8; }
-.chart-container { flex: 1; min-height: 0; }
+.chart-container { flex: 1; width: 100%; height: 100%; }
 </style>

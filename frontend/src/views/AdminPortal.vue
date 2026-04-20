@@ -1,102 +1,209 @@
 <template>
-  <div class="admin-layout">
-    <nav class="sidebar glass-card">
-      <div class="logo">看板后台</div>
-      <div class="nav-links">
-        <a href="#" class="active">指标纠偏</a>
-        <a href="#" @click="logout">退出登录</a>
-      </div>
-    </nav>
+  <div class="admin-container">
+    <div class="admin-header">
+      <h2 class="title">数据校准与分析控制台</h2>
+      <button @click="logout" class="logout-btn">DISCONNECT</button>
+    </div>
 
-    <main class="content">
-      <div class="glass-card section">
-        <h3>项目提效数据上报 (企微 CSV)</h3>
-        <p class="desc">上传格式: 项目名,阶段,AI人天,传统人天</p>
-        <div class="upload-area">
-          <input type="file" ref="fileInput" accept=".csv" @change="handleFileUpload" />
-          <button @click="$refs.fileInput.click()" class="btn-secondary">选择文件</button>
-          <span v-if="selectedFile">{{ selectedFile.name }}</span>
-          <button @click="uploadFile" :disabled="!selectedFile" class="btn-primary">上传解析</button>
+    <div class="admin-grid">
+      <!-- Calibration Section -->
+      <TechBorder>
+        <div class="p-20">
+          <h3 class="section-title">指标纠偏 (Metric Calibration)</h3>
+          <div class="control-group">
+            <label>AI 生成比重校准系数</label>
+            <input v-model="calibrationData.aiWeight" type="number" step="0.1" />
+          </div>
+          <div class="control-group">
+            <label>Token 消耗折算率</label>
+            <input v-model="calibrationData.tokenRate" type="number" step="0.01" />
+          </div>
+          <button @click="saveCalibration" :disabled="saving" class="apply-btn">
+            RUN CALIBRATION
+          </button>
         </div>
-        <div v-if="uploadStatus" class="status-msg">{{ uploadStatus }}</div>
-      </div>
+      </TechBorder>
 
-      <div class="glass-card section">
-        <h3>全局指标手动纠偏</h3>
-        <div class="form-grid">
-          <div class="input-item">
-            <label>Token 总消耗 (如: 1.8M)</label>
-            <input v-model="calibration.total_tokens" @change="saveCalibration('total_tokens')" />
+      <!-- Upload Section -->
+      <TechBorder>
+        <div class="p-20">
+          <h3 class="section-title">数据灌入 (Data Ingestion)</h3>
+          <p class="desc">支持 CSV/JSON 格式的效能数据包</p>
+          <div class="upload-area">
+            <input type="file" @change="handleFileChange" id="fileInput" />
+            <label for="fileInput" class="file-label">
+              {{ fileName || 'SELECT DATA PACKAGE' }}
+            </label>
           </div>
-          <div class="input-item">
-            <label>PR 硅含量 (如: 38%)</label>
-            <input v-model="calibration.avg_pr_silicon" @change="saveCalibration('avg_pr_silicon')" />
-          </div>
+          <button @click="uploadFile" :disabled="!selectedFile || uploading" class="apply-btn">
+            INGEST DATA
+          </button>
         </div>
-      </div>
-    </main>
+      </TechBorder>
+    </div>
+    
+    <div v-if="message" class="toast">{{ message }}</div>
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-// import axios from 'axios'
+import TechBorder from '../components/TechBorder.vue'
 
 const router = useRouter()
-const fileInput = ref(null)
+const message = ref('')
+const saving = ref(false)
+const uploading = ref(false)
 const selectedFile = ref(null)
-const uploadStatus = ref('')
-const calibration = ref({ total_tokens: '', avg_pr_silicon: '' })
+const fileName = ref('')
 
-// const axiosAdmin = axios.create({
-//   baseURL: 'http://localhost:8080/api/v1',
-//   headers: { Authorization: `Bearer ${localStorage.getItem('admin_token')}` }
-// })
+const calibrationData = ref({ aiWeight: 1.2, tokenRate: 0.85 })
 
-const handleFileUpload = (e) => {
-  selectedFile.value = e.target.files[0]
+const showToast = (txt) => {
+  message.value = txt
+  setTimeout(() => message.value = '', 3000)
 }
 
-const uploadFile = async () => {
-  // Mock upload delay
-  uploadStatus.value = '正在上传并解析...'
+const saveCalibration = async () => {
+  saving.value = true
   setTimeout(() => {
-    uploadStatus.value = '上传成功! (Mock Mode)'
-    selectedFile.value = null
+    saving.value = false
+    showToast('CALIBRATION SUCCESSFUL')
   }, 1000)
 }
 
-const saveCalibration = async (key) => {
-  console.log(`Mock save calibration: ${key} = ${calibration.value[key]}`)
-  // No real action needed in mock mode
+const handleFileChange = (e) => {
+  const file = e.target.files[0]
+  if (file) {
+    selectedFile.value = file
+    fileName.value = file.name
+  }
+}
+
+const uploadFile = async () => {
+  uploading.value = true
+  setTimeout(() => {
+    uploading.value = false
+    selectedFile.value = null
+    fileName.value = ''
+    showToast('DATA INGESTED SUCCESSFULLY')
+  }, 1500)
 }
 
 const logout = () => {
-  localStorage.removeItem('admin_token')
+  localStorage.removeItem('isAuthenticated')
   router.push('/login')
 }
 </script>
 
 <style scoped>
-.admin-layout { display: flex; height: 100vh; background: var(--bg-dark); color: #fff; padding: 20px; gap: 20px; }
-.sidebar { width: 240px; padding: 20px; }
-.logo { font-size: 20px; font-weight: bold; margin-bottom: 40px; color: var(--accent-cyan); text-align: center; }
-.nav-links a { display: block; padding: 12px; color: var(--text-secondary); text-decoration: none; border-radius: 4px; margin-bottom: 10px; }
-.nav-links a.active { background: rgba(0, 242, 255, 0.1); color: var(--accent-cyan); }
+.admin-container {
+  padding: 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
 
-.content { flex: 1; display: flex; flex-direction: column; gap: 20px; }
-.section { padding: 30px; }
-.section h3 { margin-bottom: 15px; color: var(--accent-cyan); }
-.desc { font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; }
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+}
 
-.upload-area { display: flex; align-items: center; gap: 15px; }
-.upload-area input { display: none; }
-.btn-primary { background: var(--accent-blue); color: #fff; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; }
-.btn-secondary { background: transparent; border: 1px solid var(--accent-cyan); color: var(--accent-cyan); padding: 10px 20px; border-radius: 4px; cursor: pointer; }
+.title {
+  color: var(--accent-cyan);
+  font-family: var(--font-display);
+  letter-spacing: 2px;
+}
 
-.form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
-.input-item label { display: block; font-size: 12px; margin-bottom: 8px; color: var(--text-secondary); }
-.input-item input { width: 100%; background: #000; border: 1px solid #333; padding: 10px; color: #fff; outline: none; }
-.input-item input:focus { border-color: var(--accent-cyan); }
+.admin-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+}
+
+.p-20 { padding: 30px; }
+
+.section-title {
+  font-size: 18px;
+  color: #fff;
+  margin-bottom: 24px;
+  border-left: 3px solid var(--accent-cyan);
+  padding-left: 12px;
+}
+
+.desc { color: var(--text-secondary); margin-bottom: 20px; font-size: 14px; }
+
+.control-group { margin-bottom: 20px; }
+.control-group label { display: block; margin-bottom: 8px; font-size: 13px; color: var(--text-secondary); }
+
+input[type="number"] {
+  width: 100%;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  outline: none;
+}
+
+input[type="number"]:focus {
+  border-color: var(--accent-cyan);
+}
+
+.upload-area { margin-bottom: 24px; }
+#fileInput { display: none; }
+.file-label {
+  display: block;
+  padding: 20px;
+  border: 2px dashed rgba(0, 242, 255, 0.2);
+  text-align: center;
+  color: var(--accent-cyan);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.apply-btn {
+  width: 100%;
+  padding: 12px;
+  background: transparent;
+  border: 1px solid var(--accent-cyan);
+  color: var(--accent-cyan);
+  font-family: var(--font-display);
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.apply-btn:hover:not(:disabled) {
+  background: var(--accent-cyan);
+  color: #000;
+  box-shadow: 0 0 15px var(--accent-cyan);
+}
+
+.logout-btn {
+  background: transparent;
+  border: 1px solid #ff4d4d;
+  color: #ff4d4d;
+  padding: 8px 16px;
+  font-family: 'JetBrains Mono', monospace;
+  cursor: pointer;
+}
+
+.toast {
+  position: fixed;
+  bottom: 40px;
+  right: 40px;
+  background: var(--accent-cyan);
+  color: #000;
+  padding: 12px 24px;
+  font-weight: bold;
+  box-shadow: 0 0 20px rgba(0, 242, 255, 0.4);
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
 </style>

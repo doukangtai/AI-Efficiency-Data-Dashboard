@@ -1,19 +1,21 @@
 <template>
   <div class="login-container">
-    <div class="glass-card login-box">
-      <h2 class="title">后台管理登录</h2>
-      <div class="form-group">
-        <label>用户名</label>
-        <input v-model="username" type="text" placeholder="Admin username" />
-      </div>
-      <div class="form-group">
-        <label>密码</label>
-        <input v-model="password" type="password" placeholder="••••••••" />
-      </div>
-      <div v-if="error" class="error-msg">{{ error }}</div>
-      <button @click="handleLogin" :disabled="loading" class="btn-login">
-        {{ loading ? '登陆中...' : '进入系统' }}
-      </button>
+    <div class="login-box">
+      <TechBorder>
+        <div class="login-content">
+          <h2 class="title">AI看板系统登录</h2>
+          <div class="input-group">
+            <input v-model="username" placeholder="Username" type="text" />
+          </div>
+          <div class="input-group">
+            <input v-model="password" placeholder="Password" type="password" />
+          </div>
+          <button @click="handleLogin" :disabled="loading" class="login-btn">
+            {{ loading ? 'AUTHENTICATING...' : 'ACCESS GRANTED' }}
+          </button>
+          <p v-if="error" class="error-msg">{{ error }}</p>
+        </div>
+      </TechBorder>
     </div>
   </div>
 </template>
@@ -22,6 +24,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { mockLogin } from '../api/mock'
+import TechBorder from '../components/TechBorder.vue'
 
 const router = useRouter()
 const username = ref('')
@@ -32,12 +35,17 @@ const loading = ref(false)
 const handleLogin = async () => {
   loading.value = true
   error.value = ''
+  
   try {
-    const res = await mockLogin(username.value, password.value)
-    localStorage.setItem('admin_token', res.token)
-    router.push('/admin')
-  } catch (e) {
-    error.value = '登陆失败: ' + (e.message || '服务器连接异常')
+    const success = await mockLogin(username.value, password.value)
+    if (success) {
+      localStorage.setItem('isAuthenticated', 'true')
+      router.push('/admin')
+    } else {
+      error.value = 'CREDENTIALS REJECTED'
+    }
+  } catch (err) {
+    error.value = 'SYSTEM ERROR'
   } finally {
     loading.value = false
   }
@@ -45,15 +53,76 @@ const handleLogin = async () => {
 </script>
 
 <style scoped>
-.login-container { height: 100vh; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, #0a162d, #060b19); }
-.login-box { width: 400px; padding: 40px; }
-.title { text-align: center; margin-bottom: 30px; letter-spacing: 2px; }
-.form-group { margin-bottom: 20px; }
-.form-group label { display: block; margin-bottom: 8px; font-size: 13px; color: var(--accent-cyan); }
-.form-group input { width: 100%; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--border-glass); border-radius: 4px; color: #fff; outline: none; }
-.form-group input:focus { border-color: var(--accent-cyan); box-shadow: var(--glow-cyan); }
-.error-msg { color: #ff4d4f; font-size: 12px; margin-bottom: 15px; }
-.btn-login { width: 100%; padding: 14px; background: var(--accent-blue); border: none; border-radius: 4px; color: #fff; cursor: pointer; font-weight: bold; transition: opacity 0.3s; }
-.btn-login:hover { opacity: 0.8; }
-.btn-login:disabled { opacity: 0.5; cursor: not-allowed; }
+.login-container {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-box {
+  width: 400px;
+}
+
+.login-content {
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.title {
+  color: var(--accent-cyan);
+  text-align: center;
+  font-family: var(--font-display);
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+input {
+  width: 100%;
+  padding: 12px 16px;
+  background: rgba(0, 242, 255, 0.05);
+  border: 1px solid rgba(0, 242, 255, 0.2);
+  color: #fff;
+  font-family: var(--font-main);
+  outline: none;
+  transition: all 0.3s;
+}
+
+input:focus {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 15px rgba(0, 242, 255, 0.2);
+  background: rgba(0, 242, 255, 0.1);
+}
+
+.login-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--accent-cyan);
+  color: #000;
+  border: none;
+  font-weight: 800;
+  font-family: var(--font-display);
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.login-btn:hover:not(:disabled) {
+  filter: brightness(1.2);
+  box-shadow: 0 0 20px rgba(0, 242, 255, 0.5);
+}
+
+.login-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.error-msg {
+  color: #ff4d4d;
+  font-size: 14px;
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+}
 </style>

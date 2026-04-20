@@ -1,52 +1,41 @@
 <template>
   <div class="dashboard-container">
-    <header class="header">
-      <div class="header-left">
-        <div class="live-indicator">
-          <span class="pulse"></span>
-          <span class="text">系统实时在线</span>
-        </div>
-        <div class="stats-mini">
-          <div class="stat-item">
-            <span class="label">今日 Token 消耗</span>
-            <span class="value cyan">1.8M</span>
-          </div>
-          <div class="stat-item">
-            <span class="label">平均 PR 硅含量</span>
-            <span class="value green">38%</span>
-          </div>
-        </div>
-      </div>
-      <h1 class="title">AI Native 研发效能实时看板</h1>
-      <div class="header-right">
-        <div class="timestamp">{{ currentTime }}</div>
-      </div>
-    </header>
+    <DigitalHeader :time="currentTime" />
 
     <!-- Column 1: Infra & PR Silicon -->
-    <div class="section-left-top glass-card">
-      <div class="section-label">基础设施与团队分析</div>
-      <DeploymentChart :data="deployments" />
+    <div class="section-left-top">
+      <TechBorder>
+        <div class="section-label">基础设施分析</div>
+        <DeploymentChart :data="deployments" />
+      </TechBorder>
     </div>
-    <div class="section-left-bottom glass-card">
-      <div class="section-label">PR 硅含量占比</div>
-      <DonutChart :data="prSilicon" />
+    <div class="section-left-bottom">
+      <TechBorder>
+        <div class="section-label">PR 硅含量占比</div>
+        <DonutChart :data="prSilicon" />
+      </TechBorder>
     </div>
 
     <!-- Column 2: AI Usage Overview (Dominant) -->
-    <div class="section-center glass-card">
-      <div class="section-label">全员 AI 使用概览</div>
-      <LeaderBoard :data="tokenRanking" />
+    <div class="section-center">
+      <TechBorder>
+        <div class="section-label">全员 AI 使用概览</div>
+        <LeaderBoard :data="tokenRanking" />
+      </TechBorder>
     </div>
 
     <!-- Column 3: Project & Team Monitoring -->
-    <div class="section-right-top glass-card">
-      <div class="section-label">项目提效深度穿透</div>
-      <EfficiencyChart :projects="projects" />
+    <div class="section-right-top">
+      <TechBorder>
+        <div class="section-label">项目提效深度穿透</div>
+        <EfficiencyChart :projects="projects" />
+      </TechBorder>
     </div>
-    <div class="section-right-bottom glass-card">
-      <div class="section-label">各团队 AI 使用比例</div>
-      <TeamUsageChart :data="teamUsage" />
+    <div class="section-right-bottom">
+      <TechBorder>
+        <div class="section-label">各团队 AI 使用比例</div>
+        <TeamUsageChart :data="teamUsage" />
+      </TechBorder>
     </div>
   </div>
 </template>
@@ -54,6 +43,8 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { mockDashboardData } from '../api/mock'
+import TechBorder from '../components/TechBorder.vue'
+import DigitalHeader from '../components/DigitalHeader.vue'
 import LeaderBoard from '../components/LeaderBoard.vue'
 import DonutChart from '../components/DonutChart.vue'
 import EfficiencyChart from '../components/EfficiencyChart.vue'
@@ -90,7 +81,7 @@ onMounted(() => {
   updateTime()
   fetchData()
   timeInterval = setInterval(updateTime, 1000)
-  dataInterval = setInterval(fetchData, 10000) // 10s refresh for all
+  dataInterval = setInterval(fetchData, 10000)
 })
 
 onUnmounted(() => {
@@ -100,76 +91,69 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 30px;
+/* Grid Layout System */
+.dashboard-container {
+  display: grid;
+  grid-template-columns: 28% 44% 28%;
+  grid-template-rows: var(--header-height) 1fr 1fr;
+  height: 100vh;
+  gap: var(--section-gap);
+  padding: 0 var(--section-padding) var(--section-padding);
+  overflow: hidden;
 }
 
-.live-indicator {
+.section-left-top { grid-column: 1; grid-row: 2; height: 100%; min-width: 0; }
+.section-left-bottom { grid-column: 1; grid-row: 3; height: 100%; min-width: 0; }
+.section-center { grid-column: 2; grid-row: 2 / 4; height: 100%; min-width: 0; }
+.section-right-top { grid-column: 3; grid-row: 2; height: 100%; min-width: 0; }
+.section-right-bottom { grid-column: 3; grid-row: 3; height: 100%; min-width: 0; }
+
+@media (max-width: 1400px) {
+  .dashboard-container {
+    grid-template-columns: 1fr 1.3fr 1fr;
+    grid-template-rows: var(--header-height) 1fr 1fr;
+  }
+}
+
+@media (max-width: 1200px) {
+  .dashboard-container {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    gap: 20px;
+    padding-top: 100px; /* Space for fixed header if needed */
+  }
+  .section-center, .section-left-top, .section-left-bottom, .section-right-top, .section-right-bottom {
+    width: 100%;
+    height: 450px;
+    margin-bottom: 20px;
+  }
+}
+
+.section-label {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+  margin-bottom: 12px;
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(0, 242, 255, 0.1);
-  padding: 4px 12px;
-  border-radius: 20px;
-  border: 1px solid rgba(0, 242, 255, 0.2);
+  text-shadow: 0 0 10px rgba(0, 242, 255, 0.4);
 }
 
-.live-indicator .text {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--accent-cyan);
-  letter-spacing: 1.2px;
-}
-
-.pulse {
-  width: 8px;
-  height: 8px;
+.section-label::before {
+  content: "";
+  width: 3px;
+  height: 12px;
   background: var(--accent-cyan);
-  border-radius: 50%;
-  box-shadow: 0 0 0 rgba(0, 242, 255, 0.7);
-  animation: pulse 2s infinite;
+  box-shadow: 0 0 8px var(--accent-cyan);
 }
 
-@keyframes pulse {
-  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 242, 255, 0.7); }
-  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(0, 242, 255, 0); }
-  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 242, 255, 0); }
-}
-
-.stats-mini {
-  display: flex;
-  gap: 20px;
-}
-
-.stat-item {
-  display: flex;
-  flex-direction: column;
-}
-
-.stats-mini .label { 
-  font-size: 14px;
-  color: var(--text-secondary);
-  letter-spacing: 1px;
-  margin-bottom: 2px;
-}
-
-.stats-mini .value { 
-  font-weight: 700; 
-  font-size: 20px; 
-  font-family: var(--font-display);
-}
-
-.stats-mini .cyan { color: var(--accent-cyan); text-shadow: 0 0 10px rgba(0, 242, 255, 0.3); }
-.stats-mini .green { color: #50ff64; text-shadow: 0 0 10px rgba(80, 255, 100, 0.3); }
-
-.section-label {
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-  margin-bottom: 12px;
+.chart-container {
+  flex: 1;
+  height: 100%;
+  width: 100%;
 }
 </style>
