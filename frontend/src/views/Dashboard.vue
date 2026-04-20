@@ -102,6 +102,10 @@ onUnmounted(() => {
   overflow: hidden;
 }
 
+.dashboard-container > *:first-child {
+  grid-column: 1 / -1;
+}
+
 .section-left-top { grid-column: 1; grid-row: 2; height: 100%; min-width: 0; }
 .section-left-bottom { grid-column: 1; grid-row: 3; height: 100%; min-width: 0; }
 .section-center { grid-column: 2; grid-row: 2 / 4; height: 100%; min-width: 0; }
