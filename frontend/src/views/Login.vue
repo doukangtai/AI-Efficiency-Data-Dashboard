@@ -21,7 +21,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import axios from 'axios'
+import { mockLogin } from '../api/mock'
 
 const router = useRouter()
 const username = ref('')
@@ -33,14 +33,11 @@ const handleLogin = async () => {
   loading.value = true
   error.value = ''
   try {
-    const res = await axios.post('http://localhost:8080/api/v1/login', {
-      username: username.value,
-      password: password.value
-    })
-    localStorage.setItem('admin_token', res.data.token)
+    const res = await mockLogin(username.value, password.value)
+    localStorage.setItem('admin_token', res.token)
     router.push('/admin')
   } catch (e) {
-    error.value = '登陆失败: ' + (e.response?.data?.error || '服务器连接异常')
+    error.value = '登陆失败: ' + (e.message || '服务器连接异常')
   } finally {
     loading.value = false
   }

@@ -53,7 +53,7 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
-import axios from 'axios'
+import { mockDashboardData } from '../api/mock'
 import LeaderBoard from '../components/LeaderBoard.vue'
 import DonutChart from '../components/DonutChart.vue'
 import EfficiencyChart from '../components/EfficiencyChart.vue'
@@ -77,17 +77,12 @@ const updateTime = () => {
 }
 
 const fetchData = async () => {
-  try {
-    const res = await axios.get('http://localhost:8080/api/v1/dashboard')
-    const d = res.data
-    tokenRanking.value = d.token_ranking
-    prSilicon.value = d.pr_silicon
-    deployments.value = d.deployments
-    teamUsage.value = d.team_usage
-    projects.value = d.projects
-  } catch (e) {
-    console.error('Failed to fetch dashboard data', e)
-  }
+  const d = mockDashboardData
+  tokenRanking.value = d.token_ranking
+  prSilicon.value = d.pr_silicon
+  deployments.value = d.deployments
+  teamUsage.value = d.team_usage
+  projects.value = d.projects
 }
 
 let timeInterval, dataInterval

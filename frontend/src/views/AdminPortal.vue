@@ -41,7 +41,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import axios from 'axios'
+// import axios from 'axios'
 
 const router = useRouter()
 const fileInput = ref(null)
@@ -49,33 +49,27 @@ const selectedFile = ref(null)
 const uploadStatus = ref('')
 const calibration = ref({ total_tokens: '', avg_pr_silicon: '' })
 
-const axiosAdmin = axios.create({
-  baseURL: 'http://localhost:8080/api/v1',
-  headers: { Authorization: `Bearer ${localStorage.getItem('admin_token')}` }
-})
+// const axiosAdmin = axios.create({
+//   baseURL: 'http://localhost:8080/api/v1',
+//   headers: { Authorization: `Bearer ${localStorage.getItem('admin_token')}` }
+// })
 
 const handleFileUpload = (e) => {
   selectedFile.value = e.target.files[0]
 }
 
 const uploadFile = async () => {
-  const formData = new FormData()
-  formData.append('file', selectedFile.value)
-  try {
-    await axiosAdmin.post('/admin/upload-efficiency', formData)
-    uploadStatus.value = '上传成功!'
+  // Mock upload delay
+  uploadStatus.value = '正在上传并解析...'
+  setTimeout(() => {
+    uploadStatus.value = '上传成功! (Mock Mode)'
     selectedFile.value = null
-  } catch (e) {
-    uploadStatus.value = '上传失败: ' + (e.response?.data?.error || e.message)
-  }
+  }, 1000)
 }
 
 const saveCalibration = async (key) => {
-  try {
-    await axiosAdmin.post('/admin/calibrate', { key, value: calibration.value[key] })
-  } catch (e) {
-    console.error('Calibration failed', e)
-  }
+  console.log(`Mock save calibration: ${key} = ${calibration.value[key]}`)
+  // No real action needed in mock mode
 }
 
 const logout = () => {
